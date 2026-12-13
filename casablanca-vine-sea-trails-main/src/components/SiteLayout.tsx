@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Globe, LogOut, User } from "lucide-react";
 import { IDIOMAS, useIdioma, type Idioma } from "@/hooks/use-idioma";
 import { useQueryClient } from "@tanstack/react-query";
@@ -46,6 +46,7 @@ function SelectorIdioma() {
 
 export function SiteHeader() {
   const { t } = useIdioma();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [seccionActiva, setSeccionActiva] = useState<"inicio" | "conversor" | null>(null);
 
   useEffect(() => {
@@ -94,9 +95,9 @@ export function SiteHeader() {
         <SelectorIdioma />
         <nav className="flex flex-wrap items-center gap-0 text-sm">
           <button type="button" onClick={abrirInicio} className={LINK + (seccionActiva === "inicio" ? " " + ACTIVO : "")} aria-current={seccionActiva === "inicio" ? "page" : undefined}>{t("nav.inicio")}</button>
-          <Link to="/mapa" activeOptions={{ exact: true }} onClick={() => setSeccionActiva(null)} className={LINK + (window.location.pathname === "/mapa" ? " " + ACTIVO : "")} aria-current={window.location.pathname === "/mapa" ? "page" : undefined}>{t("nav.mapa")}</Link>
+          <Link to="/mapa" activeOptions={{ exact: true }} onClick={() => setSeccionActiva(null)} className={LINK + (pathname === "/mapa" ? " " + ACTIVO : "")} aria-current={pathname === "/mapa" ? "page" : undefined}>{t("nav.mapa")}</Link>
           <button type="button" onClick={abrirConversor} className={LINK + (seccionActiva === "conversor" ? " " + ACTIVO : "")} aria-current={seccionActiva === "conversor" ? "page" : undefined}>{t("nav.conversor")}</button>
-          <Link to="/pymes" activeOptions={{ exact: true }} onClick={() => setSeccionActiva(null)} className={LINK + (window.location.pathname === "/pymes" ? " " + ACTIVO : "")} aria-current={window.location.pathname === "/pymes" ? "page" : undefined}>{t("nav.emprende")}</Link>
+          <Link to="/pymes" activeOptions={{ exact: true }} onClick={() => setSeccionActiva(null)} className={LINK + (pathname === "/pymes" ? " " + ACTIVO : "")} aria-current={pathname === "/pymes" ? "page" : undefined}>{t("nav.emprende")}</Link>
         </nav>
         <Cuenta />
         </div>

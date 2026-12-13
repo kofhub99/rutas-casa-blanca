@@ -1,6 +1,12 @@
 import { QueryClient } from "@tanstack/react-query";
-import { createRouter, rootRouteId } from "@tanstack/react-router";
-import { describe, expect, it } from "vitest";
+import {
+  createMemoryHistory,
+  createRouter,
+  rootRouteId,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { renderToString } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
 
@@ -13,5 +19,23 @@ describe("App routing", () => {
     const matches = router.matchRoutes("/");
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+  });
+
+  it("server-renders the app without a browser window", async () => {
+    const router = createRouter({
+      routeTree,
+      context: { queryClient: new QueryClient() },
+      history: createMemoryHistory({ initialEntries: ["/mapa"] }),
+    });
+    await router.load();
+
+    vi.stubGlobal("window", undefined);
+    try {
+      const html = renderToString(<RouterProvider router={router} />);
+      expect(html).toContain('aria-current="page"');
+      expect(html).toContain("<h1");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
