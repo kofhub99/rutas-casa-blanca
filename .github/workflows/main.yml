@@ -9,6 +9,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: ./rutacasablanca
+
     steps:
       - uses: actions/checkout@v4
 
@@ -16,12 +20,9 @@ jobs:
         with:
           node-version: 22
 
-      - name: Mostrar archivos
-        run: ls -la
+      - run: npm install
 
-      - name: Buscar package.json
-        run: find . -name "package.json"
-
+      - run: npm run build
         with:
           node-version: 20
 
