@@ -14,6 +14,15 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
+          node-version: 22
+
+      - name: Mostrar archivos
+        run: ls -la
+
+      - name: Buscar package.json
+        run: find . -name "package.json"
+
+        with:
           node-version: 20
 
       - run: npm install
