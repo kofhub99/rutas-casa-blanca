@@ -1,19 +1,22 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
-import { ArrowRight, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useIdioma } from "@/hooks/use-idioma";
+import { useIdioma } from "@/hooks/idioma-context";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>): { registro?: boolean } => {
+    if (search["registro"] === true || search["registro"] === "true") return { registro: true };
+    return {};
+  },
   head: () => ({
     meta: [
       { title: "Ingresar · Rutas Casa Blanca" },
-      { name: "description", content: "Ingresa o crea tu cuenta para publicar tu PYME." },
+      { name: "description", content: "Ingresa o crea tu cuenta en Rutas Casa Blanca." },
       { property: "og:title", content: "Ingresar" },
       { property: "og:description", content: "Accede a Rutas Casa Blanca." },
       { property: "og:type", content: "website" },
@@ -43,7 +46,8 @@ const esquemaRegistro = esquema.extend({
 
 function Auth() {
   const { t } = useIdioma();
-  const [modo, setModo] = useState<"ingresar" | "registro">("ingresar");
+  const { registro } = Route.useSearch();
+  const [modo, setModo] = useState<"ingresar" | "registro">(registro ? "registro" : "ingresar");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [nombre, setNombre] = useState("");
@@ -80,16 +84,7 @@ function Auth() {
   }
 
   return (
-    <main className="grid min-h-[calc(100vh-61px)] lg:grid-cols-2">
-      <div className="relative hidden lg:block">
-        <img src="/images/hero.jpg" alt="" className="absolute inset-0 size-full object-cover" />
-        <div className="absolute inset-0 bg-hero-overlay" />
-        <div className="absolute bottom-12 left-12 max-w-md text-white">
-          <h2 className="font-display text-4xl font-semibold">{t("auth.hero.titulo")}</h2>
-          <p className="mt-3 text-white/80">{t("auth.hero.texto")}</p>
-        </div>
-      </div>
-      <div className="flex items-center justify-center px-5 py-16">
+    <main className="flex min-h-[calc(100vh-61px)] items-center justify-center px-5 py-16">
         <div className="w-full max-w-sm">
           {revisarCorreo ? (
             <div className="text-center">
@@ -120,22 +115,12 @@ function Auth() {
                 <div className="space-y-2"><Label htmlFor="password">{t("auth.password")}</Label><Input id="password" type="password" autoComplete={modo === "ingresar" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
                 <Button type="submit" className="w-full rounded-full shadow-[0_7px_0_0_rgba(92,13,44,0.35),0_12px_24px_rgba(92,13,44,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_9px_0_0_rgba(92,13,44,0.35),0_14px_28px_rgba(92,13,44,0.28)] active:translate-y-[5px] active:shadow-[0_2px_0_0_rgba(92,13,44,0.35),0_6px_14px_rgba(92,13,44,0.18)] disabled:translate-y-0 disabled:shadow-none" disabled={enviando}>{enviando ? t("auth.momento") : modo === "ingresar" ? t("nav.ingresar") : t("auth.crear")}</Button>
               </form>
-              {modo === "ingresar" ? (
-                <button type="button" onClick={() => setModo("registro")} className="group mt-8 flex w-full items-center gap-4 rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 p-4 text-left transition hover:border-primary hover:bg-primary/10">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><UserPlus className="size-5" /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{t("auth.sincuenta")}</span>
-                    <span className="mt-0.5 block text-sm text-muted-foreground">{t("auth.publica")}</span>
-                  </span>
-                  <ArrowRight className="size-5 shrink-0 text-primary transition group-hover:translate-x-1" />
-                </button>
-              ) : (
-                <button type="button" className="mt-6 w-full rounded-full border border-primary/25 bg-primary/10 px-5 py-3 text-sm font-semibold text-primary shadow-[0_5px_0_0_rgba(92,13,44,0.16),0_10px_20px_rgba(92,13,44,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/15 hover:shadow-[0_7px_0_0_rgba(92,13,44,0.18),0_14px_24px_rgba(92,13,44,0.14)] active:translate-y-[3px] active:shadow-[0_2px_0_0_rgba(92,13,44,0.16),0_5px_12px_rgba(92,13,44,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50" onClick={() => setModo("ingresar")}>{t("auth.yacuenta")}</button>
-              )}
+              <button type="button" className="mt-6 w-full rounded-full border border-primary/25 bg-primary/10 px-5 py-3 text-sm font-semibold text-primary shadow-[0_5px_0_0_rgba(92,13,44,0.16),0_10px_20px_rgba(92,13,44,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/15 hover:shadow-[0_7px_0_0_rgba(92,13,44,0.18),0_14px_24px_rgba(92,13,44,0.14)] active:translate-y-[3px] active:shadow-[0_2px_0_0_rgba(92,13,44,0.16),0_5px_12px_rgba(92,13,44,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50" onClick={() => setModo(modo === "ingresar" ? "registro" : "ingresar")}>
+                {modo === "ingresar" ? t("auth.sincuenta") : t("auth.yacuenta")}
+              </button>
             </>
           )}
         </div>
-      </div>
     </main>
   );
 }

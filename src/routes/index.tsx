@@ -4,7 +4,7 @@ import { ArrowRight, Grape, Newspaper, MapPin, Trees, Waves } from "lucide-react
 import { NOTICIAS, traducirNoticia } from "@/data/turismo";
 import { Button } from "@/components/ui/button";
 import { ConversorCLP } from "@/components/ConversorCLP";
-import { useIdioma, type Clave } from "@/hooks/use-idioma";
+import { useIdioma, type Clave } from "@/hooks/idioma-context";
 
 export const Route = createFileRoute("/")({
   head: () => ({

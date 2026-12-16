@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Bus, Car, Coins } from "lucide-react";
 import { TASAS, VIAJES, aClp, desdeClp, tarifaTaxi, type Moneda } from "@/lib/conversor";
-import { useIdioma, type Clave } from "@/hooks/use-idioma";
+import { useIdioma, type Clave } from "@/hooks/idioma-context";
 
 const clp = (n: number) => "$" + n.toLocaleString("es-CL") + " CLP";
 const ext = (n: number, m: Moneda) => {

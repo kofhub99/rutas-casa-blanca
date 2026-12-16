@@ -5,6 +5,9 @@ import { cn } from "@/lib/utils";
 
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: "", dark: ".dark" } as const;
+const SAFE_CHART_TOKEN = /^[a-zA-Z0-9_-]+$/;
+const SAFE_CHART_COLOR =
+  /^(?:#[\da-f]{3,8}|[a-z]{1,24}|var\(--[a-z0-9_-]+\)|(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch)\((?:[\da-z.%\s,+/-]|var\(--[a-z0-9_-]+\))*\))$/i;
 
 export type ChartConfig = {
   [k in string]: {
@@ -40,7 +43,8 @@ const ChartContainer = React.forwardRef<
   }
 >(({ id, className, children, config, ...props }, ref) => {
   const uniqueId = React.useId();
-  const chartId = `chart-${id || uniqueId.replace(/:/g, "")}`;
+  const requestedId = id && SAFE_CHART_TOKEN.test(id) ? id : uniqueId.replace(/:/g, "");
+  const chartId = `chart-${requestedId}`;
 
   return (
     <ChartContext.Provider value={{ config }}>
@@ -62,32 +66,30 @@ const ChartContainer = React.forwardRef<
 ChartContainer.displayName = "Chart";
 
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
-  const colorConfig = Object.entries(config).filter(([, config]) => config.theme || config.color);
+  const colorConfig = Object.entries(config).filter(
+    ([key, itemConfig]) => SAFE_CHART_TOKEN.test(key) && (itemConfig.theme || itemConfig.color),
+  );
 
   if (!colorConfig.length) {
     return null;
   }
 
-  return (
-    <style
-      dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
-          .map(
-            ([theme, prefix]) => `
-${prefix} [data-chart=${id}] {
+  const styles = Object.entries(THEMES)
+    .map(
+      ([theme, prefix]) => `
+${prefix} [data-chart="${id}"] {
 ${colorConfig
   .map(([key, itemConfig]) => {
     const color = itemConfig.theme?.[theme as keyof typeof itemConfig.theme] || itemConfig.color;
-    return color ? `  --color-${key}: ${color};` : null;
+    return color && SAFE_CHART_COLOR.test(color) ? `  --color-${key}: ${color};` : null;
   })
   .join("\n")}
 }
 `,
-          )
-          .join("\n"),
-      }}
-    />
-  );
+    )
+    .join("\n");
+
+  return <style>{styles}</style>;
 };
 
 const ChartTooltip = RechartsPrimitive.Tooltip;

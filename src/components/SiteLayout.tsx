@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Globe, LogOut, User } from "lucide-react";
-import { IDIOMAS, useIdioma, type Idioma } from "@/hooks/use-idioma";
+import { IDIOMAS, useIdioma, type Idioma } from "@/hooks/idioma-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, useMatch } from "@tanstack/react-router";
 import { PageHero } from "@/components/SiteLayout";
 import { NOTICIAS, traducirNoticia } from "@/data/turismo";
-import { useIdioma } from "@/hooks/use-idioma";
+import { useIdioma } from "@/hooks/idioma-context";
 
 export const Route = createFileRoute("/noticias")({
   head: () => ({

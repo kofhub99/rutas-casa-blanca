@@ -16,7 +16,7 @@ import { SiteFooter, SiteHeader } from "../components/SiteLayout";
 import { AuthProvider } from "../hooks/use-auth";
 import { IdiomaProvider } from "../hooks/use-idioma";
 import { Toaster } from "../components/ui/sonner";
-import { useIdioma } from "../hooks/use-idioma";
+import { useIdioma } from "../hooks/idioma-context";
 
 function NotFoundComponent() {
   const { t } = useIdioma();

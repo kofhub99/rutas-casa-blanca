@@ -3,6 +3,29 @@ import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/r
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
+function applySecurityHeaders(response: Response) {
+  const headers = response.headers;
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("Permissions-Policy", "geolocation=(self), camera=(), microphone=()");
+  headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+
+  const frameAncestors = [
+    "'self'",
+    "https://lovable.dev",
+    "https://*.lovable.dev",
+    "https://gptengineer.app",
+    "https://*.gptengineer.app",
+  ];
+  if (process.env["NODE_ENV"] !== "production") frameAncestors.push("http://localhost:3000");
+
+  headers.set(
+    "Content-Security-Policy",
+    `object-src 'none'; base-uri 'self'; frame-ancestors ${frameAncestors.join(" ")}`,
+  );
+  return response;
+}
+
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
     return await next();
@@ -11,10 +34,12 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
       throw error;
     }
     console.error(error);
-    return new Response(renderErrorPage(), {
-      status: 500,
-      headers: { "content-type": "text/html; charset=utf-8" },
-    });
+    return applySecurityHeaders(
+      new Response(renderErrorPage(), {
+        status: 500,
+        headers: { "content-type": "text/html; charset=utf-8" },
+      }),
+    );
   }
 });
 
@@ -34,15 +59,11 @@ const csrfMiddleware = createCsrfMiddleware({
 // Security headers on every response.
 const securityHeadersMiddleware = createMiddleware().server(async ({ next }) => {
   const result = await next();
-  const h = result.response.headers;
-  h.set("X-Content-Type-Options", "nosniff");
-  h.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  h.set("Permissions-Policy", "geolocation=(self), camera=(), microphone=()");
-  h.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  applySecurityHeaders(result.response);
   return result;
 });
 
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware, securityHeadersMiddleware],
+  requestMiddleware: [securityHeadersMiddleware, errorMiddleware, csrfMiddleware],
 }));

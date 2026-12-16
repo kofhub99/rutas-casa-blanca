@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { resumirVisitas } from "@/lib/estadisticas";
-import { useIdioma } from "@/hooks/use-idioma";
+import { useIdioma } from "@/hooks/idioma-context";
 
 export const Route = createFileRoute("/_authenticated/estadisticas")({
   beforeLoad: async ({ context }) => {

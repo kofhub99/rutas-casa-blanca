@@ -3,7 +3,7 @@ import { ArrowRightLeft, Languages, LoaderCircle, Mic, MicOff, Volume2 } from "l
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PageHero } from "@/components/SiteLayout";
-import { useIdioma } from "@/hooks/use-idioma";
+import { useIdioma } from "@/hooks/idioma-context";
 import { traducirTexto } from "@/lib/traducir.functions";
 
 export const Route = createFileRoute("/traducir")({

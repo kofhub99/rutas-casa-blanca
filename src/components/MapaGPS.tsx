@@ -3,7 +3,7 @@ import type * as Leaflet from "leaflet";
 import { LocateFixed, Navigation, Play, Square } from "lucide-react";
 import { CATEGORIAS, PUNTOS, distanciaKm, type Categoria, type LatLng, type Ruta } from "@/data/turismo";
 import { Button } from "@/components/ui/button";
-import { useIdioma } from "@/hooks/use-idioma";
+import { useIdioma } from "@/hooks/idioma-context";
 
 type Props = {
   rutas: Ruta[];
@@ -21,6 +21,7 @@ const mmss = (ms: number) => {
 
 export function MapaGPS({ rutas, filtro = null, recorrido, className }: Props) {
   const { idioma, t } = useIdioma();
+  const idiomaActual = useRef(idioma);
   const el = useRef<HTMLDivElement>(null);
   const L = useRef<typeof Leaflet | null>(null);
   const map = useRef<Leaflet.Map | null>(null);
@@ -39,6 +40,10 @@ export function MapaGPS({ rutas, filtro = null, recorrido, className }: Props) {
   const [ahora, setAhora] = useState(0);
   const [km, setKm] = useState(0);
   const [simulado, setSimulado] = useState(false);
+
+  useEffect(() => {
+    idiomaActual.current = idioma;
+  }, [idioma]);
 
   // Crear mapa (solo navegador)
   useEffect(() => {
@@ -59,9 +64,9 @@ export function MapaGPS({ rutas, filtro = null, recorrido, className }: Props) {
         const rutaBase = lf.polyline(r.trazado, { color: r.color, weight: 5 }).bindTooltip(r.nombre, { sticky: true }).addTo(m);
         r.trazado.forEach((p) => bounds.extend(p));
         const s = r.trazado[0];
-        if (s) lf.circleMarker(s, { radius: 8, color: "#fff", weight: 3, fillColor: r.color, fillOpacity: 1 }).bindTooltip((idioma === "en" ? "Start: " : idioma === "fr" ? "Départ : " : idioma === "pt" ? "Início: " : "Inicio: ") + r.nombre).addTo(m);
+        if (s) lf.circleMarker(s, { radius: 8, color: "#fff", weight: 3, fillColor: r.color, fillOpacity: 1 }).bindTooltip((idiomaActual.current === "en" ? "Start: " : idiomaActual.current === "fr" ? "Départ : " : idiomaActual.current === "pt" ? "Início: " : "Inicio: ") + r.nombre).addTo(m);
         const fin = r.trazado[r.trazado.length - 1];
-        if (fin) lf.circleMarker(fin, { radius: 7, color: r.color, weight: 3, fillColor: "#fff", fillOpacity: 1 }).bindTooltip((idioma === "en" ? "Finish: " : idioma === "fr" ? "Arrivée : " : idioma === "pt" ? "Chegada: " : "Fin: ") + r.nombre).addTo(m);
+        if (fin) lf.circleMarker(fin, { radius: 7, color: r.color, weight: 3, fillColor: "#fff", fillOpacity: 1 }).bindTooltip((idiomaActual.current === "en" ? "Finish: " : idiomaActual.current === "fr" ? "Arrivée : " : idiomaActual.current === "pt" ? "Chegada: " : "Fin: ") + r.nombre).addTo(m);
 
         const profile = r.tipo === "Senderismo" ? "foot" : r.tipo === "Cicloturismo" ? "bike" : "driving";
         const destinos = r.trazado.map(([lat, lng]) => `${lng},${lat}`).join(";");
@@ -75,7 +80,7 @@ export function MapaGPS({ rutas, filtro = null, recorrido, className }: Props) {
             rutaBase.setLatLngs(trazadoReal);
             trazadoReal.forEach((p) => bounds.extend(p));
             m.fitBounds(bounds, { padding: [40, 40] });
-            if (recorrido?.id === r.id) setEstado(idioma === "en" ? "Real route loaded" : idioma === "fr" ? "Itinéraire réel chargé" : idioma === "pt" ? "Rota real carregada" : "Ruta real cargada");
+            if (recorrido?.id === r.id) setEstado(idiomaActual.current === "en" ? "Real route loaded" : idiomaActual.current === "fr" ? "Itinéraire réel chargé" : idiomaActual.current === "pt" ? "Rota real carregada" : "Ruta real cargada");
           })
           .catch(() => undefined);
       });
@@ -150,7 +155,7 @@ export function MapaGPS({ rutas, filtro = null, recorrido, className }: Props) {
       const bounds = lf.latLngBounds(puntosVisibles.map((p) => p.pos));
       window.setTimeout(() => map.current?.fitBounds(bounds, { padding: [60, 60], maxZoom: 13 }), 100);
     }
-  }, [filtro, listo, recorrido]);
+  }, [filtro, idioma, listo, recorrido]);
 
   // Reloj del recorrido
   useEffect(() => {
@@ -182,6 +187,7 @@ export function MapaGPS({ rutas, filtro = null, recorrido, className }: Props) {
     for (let i = 0; i < ruta.trazado.length - 1; i++) {
       const a = ruta.trazado[i];
       const b = ruta.trazado[i + 1];
+      if (!a || !b) continue;
       const ax = a[1], ay = a[0], bx = b[1], by = b[0], px = p[1], py = p[0];
       const dx = bx - ax, dy = by - ay;
       const longitud2 = dx * dx + dy * dy;

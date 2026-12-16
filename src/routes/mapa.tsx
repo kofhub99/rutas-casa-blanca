@@ -3,7 +3,7 @@ import { useState } from "react";
 import { MapaGPS } from "@/components/MapaGPS";
 import { PageHero } from "@/components/SiteLayout";
 import { CATEGORIAS, type Categoria, type Ruta } from "@/data/turismo";
-import { useIdioma } from "@/hooks/use-idioma";
+import { useIdioma } from "@/hooks/idioma-context";
 
 export const Route = createFileRoute("/mapa")({
   head: () => ({

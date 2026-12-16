@@ -1,4 +1,4 @@
-import type { Idioma } from "@/hooks/use-idioma";
+import type { Idioma } from "@/hooks/idioma-context";
 
 export type LatLng = [number, number];
 
@@ -153,6 +153,8 @@ export type NegocioDemo = {
   nombre: string;
   rubro: string;
   imagen: string;
+  latitud: number;
+  longitud: number;
   descripcion: string;
   detalle: string;
   horario: string;
@@ -166,6 +168,8 @@ export const NEGOCIOS_DEMO: NegocioDemo[] = [
     nombre: "Cabañas Tunquén",
     rubro: "Alojamiento",
     imagen: "/images/mar.jpg",
+    latitud: -33.2685,
+    longitud: -71.6575,
     descripcion: "Cabañas frente al humedal y la playa, con vista al Pacífico.",
     detalle: "Ejemplo de alojamiento ecológico cerca de Tunquén. La propuesta combina cabañas acogedoras, acceso a senderos naturales y espacios para descansar frente al mar.",
     horario: "Recepción: 24 horas",
@@ -177,6 +181,8 @@ export const NEGOCIOS_DEMO: NegocioDemo[] = [
     nombre: "Mesón del Valle",
     rubro: "Gastronomía",
     imagen: "/images/vino.jpg",
+    latitud: -33.3157,
+    longitud: -71.4136,
     descripcion: "Restaurante campestre con cocina local y productos de temporada.",
     detalle: "Ejemplo de restaurante de campo inspirado en los sabores del valle. Ofrecería cocina chilena contemporánea, maridajes con vinos locales y desayuno o almuerzo a grupos.",
     horario: "Lunes a domingo: 10:00–22:00",
@@ -184,10 +190,25 @@ export const NEGOCIOS_DEMO: NegocioDemo[] = [
     telefono: "Ejemplo: +56 9 0000 0002",
   },
   {
+    id: "taza-del-valle",
+    nombre: "La Taza del Valle",
+    rubro: "Gastronomía",
+    imagen: "/images/la-taza-del-valle-cafeteria.jpg",
+    latitud: -33.3185,
+    longitud: -71.4108,
+    descripcion: "Cafetería ficticia con café de especialidad y repostería casera, inspirada en los sabores del valle.",
+    detalle: "Negocio de muestra creado para fines educativos. Representa una cafetería que podría ofrecer cafés, infusiones y repostería en un ambiente acogedor. No corresponde a un local real.",
+    horario: "Ejemplo: lunes a sábado, 09:00–18:00",
+    ubicacion: "Casablanca, Chile (ubicación ficticia)",
+    telefono: "No disponible (ejemplo)",
+  },
+  {
     id: "playa-quintay",
     nombre: "Arena & Mar Quintay",
     rubro: "Servicios de playa",
     imagen: "/images/hero.jpg",
+    latitud: -33.1953,
+    longitud: -71.6982,
     descripcion: "Actividades, paseos y servicios junto a la costa de Quintay.",
     detalle: "Ejemplo de emprendimiento costero para actividades recreativas en Quintay. Incluiría paseos guiados por la caleta, kayak, fotografía y recomendaciones de lugares seguros.",
     horario: "Martes a domingo: 09:00–18:00",
@@ -200,21 +221,25 @@ const NEGOCIOS_I18N: Record<Exclude<Idioma, "es">, Record<string, Partial<Negoci
   en: {
     "cabanas-tunquen": { nombre: "Tunquén Cabins", rubro: "Accommodation", descripcion: "Cabins near the wetland and beach, with Pacific Ocean views.", detalle: "Example of an eco-friendly stay near Tunquén. The proposal combines cozy cabins, natural-trail access and spaces to rest facing the sea.", horario: "Reception: 24 hours", ubicacion: "Tunquén, Casablanca", telefono: "Example: +56 9 0000 0001" },
     "meson-casablanca": { nombre: "Valley Table", rubro: "Dining", descripcion: "Country restaurant with local cuisine and seasonal products.", detalle: "Example of a country restaurant inspired by valley flavors. It would offer contemporary Chilean cuisine, local wine pairings and meals for groups.", horario: "Monday to Sunday: 10:00–22:00", ubicacion: "Wine Route, Casablanca", telefono: "Example: +56 9 0000 0002" },
+    "taza-del-valle": { nombre: "Valley Cup", rubro: "Café", descripcion: "Fictional café serving specialty coffee and homemade pastries inspired by the valley.", detalle: "Fictional business created for educational use. It represents a café that might serve coffee, tea and pastries in a welcoming setting. It is not a real location.", horario: "Example: Monday to Saturday, 09:00–18:00", ubicacion: "Casablanca, Chile (fictional location)", telefono: "Not available (example)" },
     "playa-quintay": { nombre: "Sand & Sea Quintay", rubro: "Beach services", descripcion: "Activities, tours and services along the Quintay coast.", detalle: "Example of a coastal business for recreational activities in Quintay. It would include guided cove tours, kayaking, photography and safe-place recommendations.", horario: "Tuesday to Sunday: 09:00–18:00", ubicacion: "Quintay Cove, Casablanca", telefono: "Example: +56 9 0000 0003" },
   },
   fr: {
     "cabanas-tunquen": { nombre: "Cabanes Tunquén", rubro: "Hébergement", descripcion: "Cabanes près de la zone humide et de la plage, avec vue sur le Pacifique.", detalle: "Exemple d'hébergement écologique près de Tunquén. Cette offre combine des cabanes accueillantes, des sentiers naturels et des espaces face à la mer.", horario: "Réception : 24 heures", ubicacion: "Tunquén, Casablanca", telefono: "Exemple : +56 9 0000 0001" },
     "meson-casablanca": { nombre: "Table de la vallée", rubro: "Restauration", descripcion: "Restaurant campagnard proposant une cuisine locale et des produits de saison.", detalle: "Exemple de restaurant de campagne inspiré des saveurs de la vallée. Il proposerait une cuisine chilienne contemporaine, des accords vins locaux et des repas de groupe.", horario: "Lundi au dimanche : 10 h 00–22 h 00", ubicacion: "Route des vins, Casablanca", telefono: "Exemple : +56 9 0000 0002" },
+    "taza-del-valle": { nombre: "La Tasse de la Vallée", rubro: "Café", descripcion: "Café fictif proposant du café de spécialité et des pâtisseries maison inspirés de la vallée.", detalle: "Commerce fictif créé à des fins pédagogiques. Il représente un café qui pourrait servir cafés, infusions et pâtisseries dans un cadre chaleureux. Ce lieu n'existe pas.", horario: "Exemple : du lundi au samedi, 9 h 00–18 h 00", ubicacion: "Casablanca, Chili (lieu fictif)", telefono: "Non disponible (exemple)" },
     "playa-quintay": { nombre: "Sable & Mer Quintay", rubro: "Services de plage", descripcion: "Activités, excursions et services sur la côte de Quintay.", detalle: "Exemple d'entreprise côtière pour les activités de loisirs à Quintay. Elle proposerait des visites guidées de la crique, du kayak, la photographie et des lieux recommandés.", horario: "Du mardi au dimanche : 9 h 00–18 h 00", ubicacion: "Crique de Quintay, Casablanca", telefono: "Exemple : +56 9 0000 0003" },
   },
   pt: {
     "cabanas-tunquen": { nombre: "Chalés Tunquén", rubro: "Hospedagem", descripcion: "Chalés perto do humedal e da praia, com vista para o Pacífico.", detalle: "Exemplo de hospedagem ecológica perto de Tunquén. A proposta combina chalés aconchegantes, acesso a trilhas naturais e espaços para descansar diante do mar.", horario: "Recepção: 24 horas", ubicacion: "Tunquén, Casablanca", telefono: "Exemplo: +56 9 0000 0001" },
     "meson-casablanca": { nombre: "Mesa do Vale", rubro: "Gastronomia", descripcion: "Restaurante campestre com cozinha local e produtos sazonais.", detalle: "Exemplo de restaurante no campo inspirado nos sabores do vale. Ofereceria cozinha chilena contemporânea, harmonizações com vinhos locais e refeições em grupo.", horario: "Segunda a domingo: 10:00–22:00", ubicacion: "Rota do Vinho, Casablanca", telefono: "Exemplo: +56 9 0000 0002" },
+    "taza-del-valle": { nombre: "A Xícara do Vale", rubro: "Cafeteria", descripcion: "Cafeteria fictícia com cafés especiais e doces caseiros inspirados nos sabores do vale.", detalle: "Negócio fictício criado para fins educativos. Representa uma cafeteria que poderia oferecer cafés, chás e doces em um ambiente acolhedor. Não corresponde a um local real.", horario: "Exemplo: segunda a sábado, 09:00–18:00", ubicacion: "Casablanca, Chile (localização fictícia)", telefono: "Indisponível (exemplo)" },
     "playa-quintay": { nombre: "Areia & Mar Quintay", rubro: "Serviços de praia", descripcion: "Atividades, passeios e serviços na costa de Quintay.", detalle: "Exemplo de empreendimento costeiro para atividades recreativas em Quintay. Incluiria passeios guiados pela enseada, caiaque, fotografia e recomendações de locais seguros.", horario: "Terça a domingo: 09:00–18:00", ubicacion: "Enseada de Quintay, Casablanca", telefono: "Exemplo: +56 9 0000 0003" },
   },
   zh: {
     "cabanas-tunquen": { nombre: "通肯木屋", rubro: "住宿", descripcion: "靠近湿地和海滩的木屋，可欣赏太平洋景色。", detalle: "通肯附近生态住宿的示例。该方案结合舒适木屋、自然步道和面向大海的休息空间。", horario: "前台：24小时", ubicacion: "智利卡萨布兰卡通肯", telefono: "示例：+56 9 0000 0001" },
     "meson-casablanca": { nombre: "山谷餐桌", rubro: "餐饮", descripcion: "乡村餐厅，提供当地美食和时令产品。", detalle: "受山谷风味启发的乡村餐厅示例。将提供现代智利料理、当地葡萄酒搭配及团体餐饮。", horario: "周一至周日：10:00–22:00", ubicacion: "卡萨布兰卡葡萄酒之路", telefono: "示例：+56 9 0000 0002" },
+    "taza-del-valle": { nombre: "山谷茶杯", rubro: "咖啡馆", descripcion: "虚构咖啡馆，提供受山谷风味启发的精品咖啡和手工糕点。", detalle: "为教学演示创建的虚构商家，展示一家可能供应咖啡、茶饮和糕点的温馨咖啡馆。该地点并非真实存在。", horario: "示例：周一至周六，09:00–18:00", ubicacion: "智利卡萨布兰卡（虚构地点）", telefono: "暂无（示例）" },
     "playa-quintay": { nombre: "昆泰沙滩与海洋", rubro: "海滩服务", descripcion: "昆泰海岸的活动、观光和服务。", detalle: "昆泰休闲活动海岸企业示例，包括海湾导览、皮划艇、摄影以及安全地点推荐。", horario: "周二至周日：09:00–18:00", ubicacion: "卡萨布兰卡昆泰海湾", telefono: "示例：+56 9 0000 0003" },
   },
 };

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { NOTICIAS, traducirNoticia } from "@/data/turismo";
-import { useIdioma } from "@/hooks/use-idioma";
+import { useIdioma } from "@/hooks/idioma-context";
 
 export const Route = createFileRoute("/noticias/$id")({
   loader: ({ params }) => {
